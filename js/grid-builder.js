@@ -417,7 +417,7 @@
 
       // (a) Clickable exact valid divisors within range for the current box
       const addDivSection = function (label, list, onPick) {
-        if (list === null) return;
+        if (!Array.isArray(list)) return;
         const sec = document.createElement('div');
         sec.className = 'div-fix-sec';
         const lbl = document.createElement('div');
