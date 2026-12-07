@@ -473,16 +473,16 @@
         row.className = 'div-bounds-row';
         const txt = document.createElement('span');
         txt.className = 'div-bounds-text';
-        txt.textContent = 'X Max = ' + sb.maxX + ', Y Max = ' + sb.maxY + ' (' + NH.fmtKm(sb.width) + ' × ' + NH.fmtKm(sb.height) + ' km)';
+        txt.textContent = 'Start (' + sb.minX + ', ' + sb.maxY + ') → End (' + sb.maxX + ', ' + sb.minY + ') [' + NH.fmtKm(sb.width) + ' × ' + NH.fmtKm(sb.height) + ' km]';
         const applyBtn = document.createElement('button');
         applyBtn.type = 'button';
         applyBtn.className = 'btn btn-emerald btn-xs';
         applyBtn.textContent = 'Apply Bounds';
         applyBtn.addEventListener('click', function () {
           $('gbXMin').value = sb.minX;
+          $('gbYMin').value = sb.maxY;
           $('gbXMax').value = sb.maxX;
-          $('gbYMin').value = sb.minY;
-          $('gbYMax').value = sb.maxY;
+          $('gbYMax').value = sb.minY;
           NH.updateGridPreview();
           if (NH.showToast) NH.showToast('Applied exact divisible bounds (' + sb.width + ' × ' + sb.height + ' km)');
         });

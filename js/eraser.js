@@ -252,6 +252,20 @@
     return changed;
   };
 
+  /* Interpolated brush swipe so rapid mouse/finger drags never leave gaps */
+  NH.applyBrushSegment = function (x1, y1, x2, y2, strokeState) {
+    const d = NH.distKm(x1, y1, x2, y2);
+    const step = Math.max(2, NH.runtime.eraser.radiusKm * 0.45);
+    if (d <= step) return NH.applyBrushAt(x2, y2, strokeState);
+    const n = Math.min(60, Math.ceil(d / step));
+    let any = false;
+    for (let i = 1; i <= n; i++) {
+      const t = i / n;
+      if (NH.applyBrushAt(x1 + (x2 - x1) * t, y1 + (y2 - y1) * t, strokeState)) any = true;
+    }
+    return any;
+  };
+
   /* Snap finder for Exact Knife: Cities, Towers, and Route Intersections */
   NH.findKnifeSnapTarget = function (sx, sy) {
     let best = null, bestD = 16;

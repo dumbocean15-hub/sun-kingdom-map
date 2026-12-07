@@ -649,17 +649,21 @@
       const inX = document.createElement('input');
       inX.type = 'number'; inX.step = '1'; inX.className = 'wp-edit-input';
       inX.value = pt[0]; inX.title = 'Edit Waypoint X';
-      inX.addEventListener('change', function () {
-        const v = Number(inX.value);
-        if (!isNaN(v)) { pts[idx][0] = v; NH.render(); }
+      ['input', 'change'].forEach(function (ev) {
+        inX.addEventListener(ev, function () {
+          const v = Number(inX.value);
+          if (inX.value !== '' && !isNaN(v)) { pts[idx][0] = v; NH.render(); }
+        });
       });
 
       const inY = document.createElement('input');
       inY.type = 'number'; inY.step = '1'; inY.className = 'wp-edit-input';
       inY.value = pt[1]; inY.title = 'Edit Waypoint Y';
-      inY.addEventListener('change', function () {
-        const v = Number(inY.value);
-        if (!isNaN(v)) { pts[idx][1] = v; NH.render(); }
+      ['input', 'change'].forEach(function (ev) {
+        inY.addEventListener(ev, function () {
+          const v = Number(inY.value);
+          if (inY.value !== '' && !isNaN(v)) { pts[idx][1] = v; NH.render(); }
+        });
       });
 
       grp.appendChild(inX);
@@ -964,11 +968,11 @@
 
       const inX = document.createElement('input');
       inX.type = 'number'; inX.step = '1'; inX.className = 'wp-edit-input'; inX.value = pt[0];
-      inX.addEventListener('change', function () { const v = Number(inX.value); if (!isNaN(v)) { pts[idx][0] = v; NH.render(); } });
+      ['input', 'change'].forEach(function (ev) { inX.addEventListener(ev, function () { const v = Number(inX.value); if (inX.value !== '' && !isNaN(v)) { pts[idx][0] = v; NH.render(); } }); });
 
       const inY = document.createElement('input');
       inY.type = 'number'; inY.step = '1'; inY.className = 'wp-edit-input'; inY.value = pt[1];
-      inY.addEventListener('change', function () { const v = Number(inY.value); if (!isNaN(v)) { pts[idx][1] = v; NH.render(); } });
+      ['input', 'change'].forEach(function (ev) { inY.addEventListener(ev, function () { const v = Number(inY.value); if (inY.value !== '' && !isNaN(v)) { pts[idx][1] = v; NH.render(); } }); });
 
       grp.appendChild(inX); grp.appendChild(inY);
 
@@ -1368,7 +1372,7 @@
     NH.render();
   }
 
-  let dragMode = null, draggedPin = null, eraserStrokeState = null;
+  let dragMode = null, draggedPin = null, eraserStrokeState = null, lastBrushWorld = null;
   let dragStart = { x: 0, y: 0 }, camStart = { x: 0, y: 0 }, downTime = 0;
   let pinchDist = 0, pinchScale = 1, pinchMid = { x: 0, y: 0 }, pinchCamStart = { x: 0, y: 0 };
   let touchMoved = false;
@@ -1389,9 +1393,9 @@
     const gb = NH.runtime.gridBoxDraft;
     if (!gb) return;
     $('gbXMin').value = Math.min(gb.x1, gb.x2);
+    $('gbYMin').value = Math.max(gb.y1, gb.y2);
     $('gbXMax').value = Math.max(gb.x1, gb.x2);
-    $('gbYMin').value = Math.min(gb.y1, gb.y2);
-    $('gbYMax').value = Math.max(gb.y1, gb.y2);
+    $('gbYMax').value = Math.min(gb.y1, gb.y2);
     NH.runtime.gridBoxDraft = null;
     NH.setToolMode('pan');
     openTab('grid');
@@ -1406,6 +1410,7 @@
       NH.refreshAll();
     }
     eraserStrokeState = null;
+    lastBrushWorld = null;
   }
 
   function bindCanvasEvents() {
@@ -1436,6 +1441,7 @@
         eraserStrokeState = { pushedUndo: false, modified: false };
         const wpt = NH.screenToWorld(sx, sy);
         rt.eraser.cursorWorld = wpt;
+        lastBrushWorld = wpt;
         NH.applyBrushAt(wpt.x, wpt.y, eraserStrokeState);
         return;
       }
@@ -1471,7 +1477,9 @@
       if (dragMode === 'eraser_brush') {
         const wpt = NH.screenToWorld(sx, sy);
         rt.eraser.cursorWorld = wpt;
-        NH.applyBrushAt(wpt.x, wpt.y, eraserStrokeState);
+        if (lastBrushWorld) NH.applyBrushSegment(lastBrushWorld.x, lastBrushWorld.y, wpt.x, wpt.y, eraserStrokeState);
+        else NH.applyBrushAt(wpt.x, wpt.y, eraserStrokeState);
+        lastBrushWorld = wpt;
         NH.render(); return;
       }
       if (dragMode === 'pin' && draggedPin) {
@@ -1593,6 +1601,7 @@
           eraserStrokeState = { pushedUndo: false, modified: false };
           const wpt = NH.screenToWorld(sx, sy);
           rt.eraser.cursorWorld = wpt;
+          lastBrushWorld = wpt;
           NH.applyBrushAt(wpt.x, wpt.y, eraserStrokeState);
         } else if (rt.toolMode === 'eraser' && rt.eraser.subMode === 'knife') {
           dragMode = 'knife_tap';
@@ -1648,7 +1657,9 @@
         if (dragMode === 'eraser_brush') {
           const wpt = NH.screenToWorld(sx, sy);
           rt.eraser.cursorWorld = wpt;
-          NH.applyBrushAt(wpt.x, wpt.y, eraserStrokeState);
+          if (lastBrushWorld) NH.applyBrushSegment(lastBrushWorld.x, lastBrushWorld.y, wpt.x, wpt.y, eraserStrokeState);
+          else NH.applyBrushAt(wpt.x, wpt.y, eraserStrokeState);
+          lastBrushWorld = wpt;
           NH.render(); return;
         }
         if (dragMode === 'pin' && draggedPin) {
