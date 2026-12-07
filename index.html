@@ -1,0 +1,787 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Nerve Hall">
+<meta name="theme-color" content="#0a0f18">
+<title>Old Lands Tactical Map — Sovereign Nerve Hall (v2.3)</title>
+<link rel="stylesheet" href="styles.css">
+<script>
+window.__NH_EARLY_ERRORS = [];
+window.addEventListener('error', function (ev) {
+  window.__NH_EARLY_ERRORS.push({
+    time: new Date().toISOString().slice(11, 19),
+    type: 'Error',
+    message: ev.message || 'Unknown script error',
+    file: ev.filename || '(inline)',
+    line: ev.lineno || 0,
+    col: ev.colno || 0,
+    stack: (ev.error && ev.error.stack) ? String(ev.error.stack) : ''
+  });
+});
+window.addEventListener('unhandledrejection', function (ev) {
+  var r = ev.reason;
+  window.__NH_EARLY_ERRORS.push({
+    time: new Date().toISOString().slice(11, 19),
+    type: 'PromiseRejection',
+    message: (r && r.message) ? r.message : String(r || 'Unhandled promise rejection'),
+    file: '(promise)',
+    line: 0,
+    col: 0,
+    stack: (r && r.stack) ? String(r.stack) : ''
+  });
+});
+</script>
+</head>
+<body>
+<div class="app">
+  <!-- TOP COMMAND BAR -->
+  <header class="topbar">
+    <div class="brand">
+      <button id="btnToggleSidebar" class="btn btn-icon" title="Toggle Sidebar">☰</button>
+      <div class="brand-badge">☀</div>
+      <div>
+        <div class="brand-title">Old Lands Tactical Map — Sovereign Nerve Hall (v2.3)</div>
+        <span class="brand-sub">3,000 × 3,000 km Grid • Origin (0, 0) Eternal Citadel</span>
+      </div>
+    </div>
+
+    <!-- Pinpoint (X, Y) -->
+    <form id="pinpointForm" class="pinpoint-group" autocomplete="off">
+      <label for="pinX">X</label>
+      <input id="pinX" type="number" step="1" placeholder="0">
+      <label for="pinY">Y</label>
+      <input id="pinY" type="number" step="1" placeholder="0">
+      <button type="submit" class="btn btn-gold btn-sm">Go</button>
+    </form>
+
+    <!-- Tools & Actions -->
+    <div class="top-actions">
+      <button id="btnModePan" class="btn btn-sm btn-active" title="Select & Pan">Select/Pan</button>
+      <button id="btnModeRuler" class="btn btn-sm" title="Multi-point Distance & Travel Ruler">Ruler</button>
+      <button id="btnModeCircle" class="btn btn-sm" title="Non-Saved Range-Circle Planning Preview">Range Circle</button>
+      <button id="btnModeEraser" class="btn btn-sm btn-danger-outline" title="Universal Brush Eraser & Exact Knife">Eraser / Cut</button>
+      <button id="btnModeFog" class="btn btn-sm" title="Paint Fog of War Reveal Corridors">Fog Brush</button>
+      <button id="btnDragPins" class="btn btn-sm" title="Unlock dragging pins on canvas (Mouse & Touch)">Drag Pins: OFF</button>
+      <button id="btnTopFogToggle" class="btn btn-sm" title="Toggle Fog of War Overlay">Fog: OFF</button>
+      <button id="btnUndo" class="btn btn-sm" title="Undo (Ctrl+Z)" disabled>Undo</button>
+      <button id="btnExportIndexTop" class="btn btn-gold btn-sm" title="Export WORLD_MAP_INDEX.txt">Export WORLD_MAP_INDEX.txt</button>
+      <button id="btnSnapshot" class="btn btn-cyan btn-sm" title="Export 2x High-Res PNG Snapshot">PNG Snapshot</button>
+      <button id="btnDebugLog" class="btn btn-sm" title="On-Screen Error Log & Diagnostics">Debug <span id="debugBadge" class="debug-badge" style="display:none;">0</span></button>
+    </div>
+  </header>
+
+  <div class="workspace">
+    <div id="mobileBackdrop" class="mobile-backdrop"></div>
+
+    <!-- LEFT COLLAPSIBLE SIDEBAR (350px) -->
+    <aside id="sidebar" class="sidebar">
+      <div class="tabs">
+        <button class="tab-btn active" data-tab="cities">Cities</button>
+        <button class="tab-btn" data-tab="towers">Towers</button>
+        <button class="tab-btn" data-tab="roads">Roads</button>
+        <button class="tab-btn" data-tab="grid">Grid</button>
+        <button class="tab-btn" data-tab="terrain">Terrain</button>
+        <button class="tab-btn" data-tab="layers">Layers</button>
+      </div>
+
+      <div class="sidebar-body">
+        <!-- TAB 1: CITIES -->
+        <section id="pane-cities" class="pane active">
+          <div class="card">
+            <div class="card-title">
+              <span id="cityFormTitle">Add City / Location</span>
+              <button id="btnCityCancel" type="button" class="btn btn-xs" style="display:none;">Cancel</button>
+            </div>
+            <form id="cityForm" class="fgrid">
+              <input type="hidden" id="cityEditId">
+              <div class="field ffull">
+                <label>Location Name</label>
+                <input id="cityName" type="text" required placeholder="e.g. Western Iron City">
+              </div>
+              <div class="field">
+                <label>X (km, +E / -W)</label>
+                <input id="cityX" type="number" step="1" required>
+              </div>
+              <div class="field">
+                <label>Y (km, +N / -S)</label>
+                <input id="cityY" type="number" step="1" required>
+              </div>
+              <div class="field">
+                <label>Type</label>
+                <select id="cityType">
+                  <option value="Capital">Capital</option>
+                  <option value="Province">Province</option>
+                  <option value="Vassal">Vassal</option>
+                  <option value="Base">Base</option>
+                  <option value="Resource">Resource</option>
+                  <option value="Hostile">Hostile</option>
+                  <option value="Ruins">Ruins</option>
+                  <option value="Landmark" selected>Landmark</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>Status</label>
+                <select id="cityStatus">
+                  <option value="BUILT">BUILT</option>
+                  <option value="PLANNED">PLANNED</option>
+                </select>
+              </div>
+              <div class="field">
+                <label class="check-inline"><input id="cityTagAirbase" type="checkbox"> [Airbase]</label>
+              </div>
+              <div class="field">
+                <label class="check-inline"><input id="cityTagNaval" type="checkbox"> [Naval Port]</label>
+              </div>
+              <div class="field ffull">
+                <label class="check-inline"><input id="citySecret" type="checkbox"> Secret / Exclude from Public Routes</label>
+              </div>
+              <div class="field ffull">
+                <label>Notes</label>
+                <textarea id="cityNotes" placeholder="Population, ruler, terrain, intel..."></textarea>
+              </div>
+              <div class="ffull row-actions">
+                <button type="submit" id="btnCitySave" class="btn btn-gold" style="flex:1;">Save Location</button>
+              </div>
+            </form>
+          </div>
+
+          <input id="citySearch" class="search-input" type="text" placeholder="Search locations or notes...">
+          <div id="cityFilters" class="filter-pills">
+            <button class="pill active" data-f="All">All</button>
+            <button class="pill" data-f="Friendly">Friendly</button>
+            <button class="pill" data-f="Vassal">Vassal</button>
+            <button class="pill" data-f="Province">Province</button>
+            <button class="pill" data-f="Hostile">Hostile</button>
+            <button class="pill" data-f="Ruins">Ruins</button>
+            <button class="pill" data-f="Planned">Planned</button>
+          </div>
+          <div id="cityList" class="list"></div>
+        </section>
+
+        <!-- TAB 2: TOWERS & GROUND-EARS -->
+        <section id="pane-towers" class="pane">
+          <div class="card">
+            <div class="card-title">Global Tower Range Display</div>
+            <div class="field">
+              <select id="towerRangeMode">
+                <option value="custom">Custom (Per Tower km)</option>
+                <option value="250">250 km — Relay</option>
+                <option value="300">300 km — Ground Radar</option>
+                <option value="450">450 km — Air Radar</option>
+                <option value="off">Off (Hide Rings)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-title">
+              <span id="towerFormTitle">Add #B13 Hybrid Tower</span>
+              <button id="btnTowerCancel" type="button" class="btn btn-xs" style="display:none;">Cancel</button>
+            </div>
+            <form id="towerForm" class="fgrid">
+              <input type="hidden" id="towerEditId">
+              <div class="field ffull">
+                <label>Tower Name</label>
+                <input id="towerName" type="text" required placeholder="e.g. #B13-08 Western Ridge Mast">
+              </div>
+              <div class="field">
+                <label>X (km)</label>
+                <input id="towerX" type="number" step="1" required>
+              </div>
+              <div class="field">
+                <label>Y (km)</label>
+                <input id="towerY" type="number" step="1" required>
+              </div>
+              <div class="field">
+                <label>Custom Range (km)</label>
+                <input id="towerRange" type="number" min="10" max="2000" step="5" value="250" required>
+              </div>
+              <div class="field">
+                <label>Status</label>
+                <select id="towerStatus">
+                  <option value="BUILT">BUILT</option>
+                  <option value="PLANNED">PLANNED</option>
+                </select>
+              </div>
+              <div class="field ffull">
+                <label>Power Feed</label>
+                <select id="towerPowerFeed">
+                  <option value="Buried Cable + Wind/Diesel Vault">Buried Cable + Wind/Diesel Vault</option>
+                  <option value="Alpine Hydro/Wind Vault">Alpine Hydro/Wind Vault</option>
+                  <option value="Coastal Grid">Coastal Grid</option>
+                  <option value="Standalone Wind/Diesel Only">Standalone Wind/Diesel Only</option>
+                </select>
+              </div>
+              <div class="field ffull">
+                <label>Notes</label>
+                <input id="towerNotes" type="text" placeholder="Optional mast notes...">
+              </div>
+              <div class="ffull row-actions">
+                <button type="submit" id="btnTowerSave" class="btn btn-cyan" style="flex:1;">Save Tower</button>
+              </div>
+            </form>
+          </div>
+
+          <div id="towerBatchToggleBar" class="batch-toggle-bar" style="display:none;">
+            <span id="towerBatchSummary" class="batch-summary"></span>
+            <button id="btnToggleBatchTowers" type="button" class="btn btn-xs">Show Batch Items</button>
+          </div>
+          <div id="towerList" class="list" style="margin-bottom:12px;"></div>
+
+          <div class="card">
+            <div class="card-title">Ground-Ears Seismic Rings</div>
+            <form id="seismicForm" class="fgrid" style="margin-bottom:8px;">
+              <div class="field ffull"><label>Ring Name</label><input id="seisName" type="text" required placeholder="e.g. Western Fort 100 km Ring"></div>
+              <div class="field"><label>Center X</label><input id="seisX" type="number" step="1" required></div>
+              <div class="field"><label>Center Y</label><input id="seisY" type="number" step="1" required></div>
+              <div class="field"><label>Radius (km)</label><input id="seisR" type="number" min="10" max="500" value="100" required></div>
+              <div class="field">
+                <label>Status</label>
+                <select id="seisStatus"><option value="BUILT">BUILT</option><option value="PLANNED">PLANNED</option></select>
+              </div>
+              <div class="ffull row-actions"><button type="submit" class="btn btn-gold btn-sm" style="flex:1;">+ Add Seismic Ring</button></div>
+            </form>
+            <div id="seismicList" class="list"></div>
+          </div>
+        </section>
+
+        <!-- TAB 3: ROADS, PIPELINES, TUNNELS & POWER CABLES -->
+        <section id="pane-roads" class="pane">
+          <div class="card">
+            <div class="card-title">
+              <span id="rdFormTitle">Advanced Road &amp; Cable Builder</span>
+              <button id="btnRoadResetBuilder" type="button" class="btn btn-xs">Clear</button>
+            </div>
+            <input type="hidden" id="rdEditId">
+            <div class="fgrid">
+              <div class="field ffull">
+                <label>Route Name</label>
+                <input id="rdName" type="text" placeholder="e.g. Trans-Western Highway">
+              </div>
+              <div class="field">
+                <label>Type</label>
+                <select id="rdType">
+                  <option value="Highway">Highway</option>
+                  <option value="Switchback">Switchback</option>
+                  <option value="Pipeline">Pipeline</option>
+                  <option value="Tunnel">Tunnel</option>
+                  <option value="PowerCable">PowerCable (#B13 Spine)</option>
+                  <option value="DirtTrack">DirtTrack</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>Shape</label>
+                <select id="rdShape">
+                  <option value="straight">Straight Polyline</option>
+                  <option value="curved">Curved Spline</option>
+                  <option value="ring">Circular Ring (4-Way)</option>
+                </select>
+              </div>
+              <div class="field ffull">
+                <label>Status</label>
+                <select id="rdStatus">
+                  <option value="BUILT">BUILT (Solid)</option>
+                  <option value="PLANNED">PLANNED (Dashed)</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Waypoint Builder (Straight / Curved) with In-Place Editing -->
+            <div id="rdWaypointControls" style="margin-top:8px; padding-top:7px; border-top:1px solid var(--border);">
+              <div class="fgrid">
+                <div class="field"><label>Manual X</label><input id="rdWpX" type="number" step="1" placeholder="0"></div>
+                <div class="field"><label>Manual Y</label><input id="rdWpY" type="number" step="1" placeholder="0"></div>
+              </div>
+              <div class="row-actions">
+                <button type="button" id="btnRdAddXY" class="btn btn-sm" style="flex:1;">+ Add (X, Y)</button>
+                <button type="button" id="btnRdDrawMap" class="btn btn-cyan btn-sm" style="flex:1;">Draw on Map (Snap)</button>
+              </div>
+              <div style="display:flex; gap:5px; margin-top:6px;">
+                <select id="rdInsertCitySel" style="flex:1; background:var(--input); border:1px solid var(--border); color:var(--text); border-radius:5px; padding:4px 6px; font-size:11.5px;"></select>
+                <button type="button" id="btnRdInsertCity" class="btn btn-sm">+ Insert City</button>
+              </div>
+              <div id="rdWpList" class="wp-list"><span style="color:var(--dim);">No waypoints yet (add 2+).</span></div>
+            </div>
+
+            <!-- 4-Way Circular Ring Builder -->
+            <div id="rdRingControls" style="display:none; margin-top:8px; padding-top:7px; border-top:1px solid var(--border);">
+              <div class="field" style="margin-bottom:7px;">
+                <label>Ring Creation Method</label>
+                <select id="rdRingMode">
+                  <option value="center_radius">1. Center + Radius (City Snap)</option>
+                  <option value="draw_map">2. Draw on Map (Center → Edge Snap)</option>
+                  <option value="diameter">3. 2-Point Diameter (X1,Y1) &amp; (X2,Y2)</option>
+                  <option value="three_point">4. 3-Point Rim Circle (Circumcircle)</option>
+                </select>
+              </div>
+
+              <!-- Method 1: Center + Radius -->
+              <div id="rdRingPaneCenter">
+                <div class="field" style="margin-bottom:6px;">
+                  <label>Snap Center to City (Optional)</label>
+                  <select id="rdRingCitySel"></select>
+                </div>
+                <div class="fgrid">
+                  <div class="field"><label>Center X</label><input id="rdRingX" type="number" step="1" value="0"></div>
+                  <div class="field"><label>Center Y</label><input id="rdRingY" type="number" step="1" value="0"></div>
+                  <div class="field ffull"><label>Radius (km)</label><input id="rdRingR" type="number" min="5" max="2000" step="5" value="100"></div>
+                </div>
+              </div>
+
+              <!-- Method 2: Draw on Map -->
+              <div id="rdRingPaneDraw" style="display:none;">
+                <div class="row-actions" style="margin-top:0; margin-bottom:6px;">
+                  <button type="button" id="btnRdRingDrawMap" class="btn btn-cyan btn-sm" style="flex:1;">Draw Ring on Map (Center → Edge)</button>
+                </div>
+                <div id="rdRingDrawInfo" class="preview-box" style="margin-top:4px;">Click button, then tap Center and Rim Edge on map (snaps to cities/towers).</div>
+              </div>
+
+              <!-- Method 3: 2-Point Diameter -->
+              <div id="rdRingPaneDiam" style="display:none;">
+                <div class="fgrid">
+                  <div class="field"><label>Point 1 X</label><input id="rdDiamX1" type="number" step="1" value="-100"></div>
+                  <div class="field"><label>Point 1 Y</label><input id="rdDiamY1" type="number" step="1" value="0"></div>
+                  <div class="field"><label>Point 2 X</label><input id="rdDiamX2" type="number" step="1" value="100"></div>
+                  <div class="field"><label>Point 2 Y</label><input id="rdDiamY2" type="number" step="1" value="0"></div>
+                </div>
+                <div id="rdDiamPreview" class="preview-box" style="margin-top:6px;">Center (0, 0) • R = 100 km</div>
+              </div>
+
+              <!-- Method 4: 3-Point Rim Circle -->
+              <div id="rdRingPane3Pt" style="display:none;">
+                <div class="fgrid">
+                  <div class="field"><label>Rim Pt 1 X</label><input id="rd3X1" type="number" step="1" value="0"></div>
+                  <div class="field"><label>Rim Pt 1 Y</label><input id="rd3Y1" type="number" step="1" value="100"></div>
+                  <div class="field"><label>Rim Pt 2 X</label><input id="rd3X2" type="number" step="1" value="100"></div>
+                  <div class="field"><label>Rim Pt 2 Y</label><input id="rd3Y2" type="number" step="1" value="0"></div>
+                  <div class="field"><label>Rim Pt 3 X</label><input id="rd3X3" type="number" step="1" value="-100"></div>
+                  <div class="field"><label>Rim Pt 3 Y</label><input id="rd3Y3" type="number" step="1" value="0"></div>
+                </div>
+                <div id="rd3Preview" class="preview-box" style="margin-top:6px;">Center (0, 0) • R = 100 km</div>
+              </div>
+            </div>
+
+            <div class="row-actions">
+              <button type="button" id="btnRdCancelEdit" class="btn btn-sm" style="display:none;">Cancel</button>
+              <button type="button" id="btnRdSave" class="btn btn-gold" style="flex:1;">Save Route</button>
+            </div>
+          </div>
+
+          <div id="roadBatchToggleBar" class="batch-toggle-bar" style="display:none;">
+            <span id="roadBatchSummary" class="batch-summary"></span>
+            <button id="btnToggleBatchRoads" type="button" class="btn btn-xs">Show Batch Items</button>
+          </div>
+          <div id="roadList" class="list"></div>
+        </section>
+
+        <!-- TAB 4: STRICT-DIVISIBILITY 1-CLICK GRID BUILDER -->
+        <section id="pane-grid" class="pane">
+          <div class="card">
+            <div class="card-title">
+              <span>1-Click Grid Builder (Strict Divisibility)</span>
+              <button type="button" id="btnGridDrawBox" class="btn btn-cyan btn-xs">Drag Box on Map</button>
+            </div>
+            <div class="fgrid">
+              <div class="field ffull">
+                <label>Batch Prefix / Name</label>
+                <input id="gbName" type="text" value="NE-Grid" placeholder="e.g. NE-Grid">
+              </div>
+              <div class="field"><label>X Min (km)</label><input id="gbXMin" type="number" step="10" value="-300"></div>
+              <div class="field"><label>X Max (km)</label><input id="gbXMax" type="number" step="10" value="200"></div>
+              <div class="field"><label>Y Min (km)</label><input id="gbYMin" type="number" step="10" value="-300"></div>
+              <div class="field"><label>Y Max (km)</label><input id="gbYMax" type="number" step="10" value="200"></div>
+              <div class="field ffull">
+                <div id="gbDimsBar" class="dims-bar">Span: 500 × 500 km</div>
+              </div>
+              <div class="field ffull">
+                <label>Grid Status</label>
+                <select id="gbStatus">
+                  <option value="BUILT">BUILT (Operational)</option>
+                  <option value="PLANNED">PLANNED (Blueprint)</option>
+                </select>
+              </div>
+              <div class="field ffull">
+                <label class="check-inline"><input id="gbClipCoast" type="checkbox" checked> Clip at East Coastline (H &amp; V)</label>
+              </div>
+              <div class="field ffull">
+                <label class="check-inline"><input id="gbSkipBarrier" type="checkbox" checked> Split/Clip Around [Impassable Barrier]</label>
+              </div>
+            </div>
+
+            <!-- Grid Roads -->
+            <div style="margin-top:9px; padding-top:8px; border-top:1px solid var(--border);">
+              <label class="check-inline" style="font-weight:700; color:var(--gold-hi); margin-bottom:6px;">
+                <input id="gbDoRoads" type="checkbox" checked> Grid Roads
+              </label>
+              <div class="fgrid">
+                <div class="field">
+                  <label>Road Type</label>
+                  <select id="gbRoadType">
+                    <option value="Highway">Highway</option>
+                    <option value="Switchback">Switchback</option>
+                    <option value="DirtTrack">DirtTrack</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label>Spacing Preset</label>
+                  <select id="gbRoadPreset">
+                    <option value="10">10 km</option>
+                    <option value="25">25 km</option>
+                    <option value="50">50 km</option>
+                    <option value="100" selected>100 km</option>
+                    <option value="200">200 km</option>
+                    <option value="custom">Custom (10–200)</option>
+                  </select>
+                </div>
+                <div class="field ffull">
+                  <label>Road Spacing (10–200 km)</label>
+                  <input id="gbRoadStep" type="number" min="10" max="200" step="1" value="100">
+                </div>
+              </div>
+            </div>
+
+            <!-- #B13 Grid Towers -->
+            <div style="margin-top:9px; padding-top:8px; border-top:1px solid var(--border);">
+              <label class="check-inline" style="font-weight:700; color:var(--cyan-hi); margin-bottom:6px;">
+                <input id="gbDoTowers" type="checkbox" checked> #B13 Grid Towers
+              </label>
+              <div class="fgrid">
+                <div class="field">
+                  <label>Tower Spacing</label>
+                  <select id="gbTowerStep">
+                    <option value="50">50 km</option>
+                    <option value="100" selected>100 km</option>
+                    <option value="200">200 km</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label>Power Feed</label>
+                  <select id="gbTowerPower">
+                    <option value="Buried Cable + Wind/Diesel Vault">Buried Cable + Wind/Diesel</option>
+                    <option value="Alpine Hydro/Wind Vault">Alpine Hydro/Wind</option>
+                    <option value="Coastal Grid">Coastal Grid</option>
+                    <option value="Standalone Wind/Diesel Only">Standalone Wind/Diesel</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            <!-- Grid Buried Power Spines -->
+            <div style="margin-top:9px; padding-top:8px; border-top:1px solid var(--border);">
+              <label class="check-inline" style="font-weight:700; color:#22d3ee; margin-bottom:6px;">
+                <input id="gbDoCables" type="checkbox" checked> Grid Buried Power Spines
+              </label>
+              <div class="fgrid">
+                <div class="field">
+                  <label>Cable Spacing</label>
+                  <select id="gbCableStep" disabled>
+                    <option value="50">50 km</option>
+                    <option value="100" selected>100 km</option>
+                    <option value="200">200 km</option>
+                  </select>
+                </div>
+                <div class="field" style="display:flex; align-items:flex-end; padding-bottom:4px;">
+                  <label class="check-inline"><input id="gbAlignTowers" type="checkbox" checked> Align with Grid Towers</label>
+                </div>
+              </div>
+            </div>
+
+            <!-- Strict Divisibility Error & Auto-Fix Panel -->
+            <div id="gbErrorBox" class="div-error-box" style="display:none;"></div>
+
+            <div id="gbPreview" class="preview-box">Will create: 0 roads, 0 towers, 0 power spines</div>
+            <div id="gbWarn" class="preview-warn">Dense grid (&gt;250 objects). Confirmation required for smooth performance.</div>
+
+            <div class="row-actions">
+              <button type="button" id="btnGbGenerate" class="btn btn-gold" style="flex:1;">Generate Grid</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-title">Grid Batch Manager</div>
+            <div id="gridBatchList" class="list"></div>
+          </div>
+        </section>
+
+        <!-- TAB 5: TERRAIN, RIVERS & BORDERS -->
+        <section id="pane-terrain" class="pane">
+          <div class="card">
+            <div class="card-title">
+              <span id="terFormTitle">Add Terrain / River / Border</span>
+              <button id="btnTerCancel" type="button" class="btn btn-xs" style="display:none;">Cancel</button>
+            </div>
+            <input type="hidden" id="terEditId">
+            <div class="fgrid">
+              <div class="field ffull"><label>Feature Name</label><input id="terName" type="text" placeholder="e.g. Western Spine Range"></div>
+              <div class="field">
+                <label>Type</label>
+                <select id="terType">
+                  <option value="River">River</option>
+                  <option value="Mountain">Mountain</option>
+                  <option value="Forest">Forest</option>
+                  <option value="Swamp">Swamp</option>
+                  <option value="Desert">Desert</option>
+                  <option value="Border">Border</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>Shape</label>
+                <select id="terShape">
+                  <option value="polyline">Polyline (2+ pts)</option>
+                  <option value="circle">Zone / Circle</option>
+                </select>
+              </div>
+              <div class="field ffull">
+                <label>Passability</label>
+                <select id="terPass">
+                  <option value="Passable / Cover">Passable / Cover</option>
+                  <option value="Difficult / Pass Only">Difficult / Pass Only</option>
+                  <option value="Impassable Barrier">Impassable Barrier</option>
+                </select>
+              </div>
+              <div class="field ffull"><label>Notes</label><input id="terNotes" type="text" placeholder="Tactical notes..."></div>
+            </div>
+
+            <!-- Polyline Controls -->
+            <div id="terPolyControls" style="margin-top:8px; padding-top:7px; border-top:1px solid var(--border);">
+              <div class="fgrid">
+                <div class="field"><label>Point X</label><input id="terPtX" type="number" step="1" placeholder="0"></div>
+                <div class="field"><label>Point Y</label><input id="terPtY" type="number" step="1" placeholder="0"></div>
+              </div>
+              <div class="row-actions">
+                <button type="button" id="btnTerAddPt" class="btn btn-sm" style="flex:1;">+ Add (X, Y)</button>
+                <button type="button" id="btnTerDrawMap" class="btn btn-cyan btn-sm" style="flex:1;">Draw on Map</button>
+              </div>
+              <div id="terPtList" class="wp-list"><span style="color:var(--dim);">No points yet (add 2+).</span></div>
+            </div>
+
+            <!-- Zone / Circle Controls -->
+            <div id="terZoneControls" style="display:none; margin-top:8px; padding-top:7px; border-top:1px solid var(--border);">
+              <div class="fgrid">
+                <div class="field"><label>Center X (km)</label><input id="terZoneX" type="number" step="1" value="0"></div>
+                <div class="field"><label>Center Y (km)</label><input id="terZoneY" type="number" step="1" value="0"></div>
+                <div class="field ffull"><label>Radius (km)</label><input id="terZoneR" type="number" min="5" max="2000" step="5" value="100"></div>
+              </div>
+            </div>
+
+            <div class="row-actions">
+              <button type="button" id="btnTerClearPts" class="btn btn-sm">Clear Pts</button>
+              <button type="button" id="btnTerSave" class="btn btn-gold" style="flex:1;">Save Terrain</button>
+            </div>
+          </div>
+          <div id="terrainList" class="list"></div>
+        </section>
+
+        <!-- TAB 6: LAYERS, RANGE CIRCLE, FOG & BACKUP -->
+        <section id="pane-layers" class="pane">
+          <div class="card">
+            <div class="card-title">
+              <span>Range Circle Preview (Non-Saved)</span>
+              <button type="button" id="btnRcClear" class="btn btn-danger btn-xs">Clear Preview</button>
+            </div>
+            <div class="fgrid">
+              <div class="field ffull">
+                <label>Range Preset</label>
+                <select id="rcPreset">
+                  <option value="250">250 km — Relay Hop</option>
+                  <option value="300" selected>300 km — Ground Radar</option>
+                  <option value="450">450 km — Air Radar</option>
+                  <option value="525">525 km — Combat Hoverer</option>
+                  <option value="650">650 km — Sky-Relay</option>
+                  <option value="1100">1,100 km — Fighter (Int)</option>
+                  <option value="1800">1,800 km — Fighter (Drop)</option>
+                  <option value="2250">2,250 km — Recon (Std)</option>
+                  <option value="custom">Custom Radius</option>
+                </select>
+              </div>
+              <div class="field ffull">
+                <label>Custom Radius (km)</label>
+                <input id="rcRadius" type="number" min="10" max="4000" step="5" value="300">
+              </div>
+            </div>
+            <div id="rcStats" class="preview-box" style="margin-top:6px;">Inactive — enable Range Circle in top bar &amp; click map</div>
+          </div>
+
+          <div class="card">
+            <div class="card-title">Multi-Airbase RAF Combat-Radius Rings</div>
+            <div class="field" style="margin-bottom:7px;">
+              <label>Project Rings From</label>
+              <select id="rafAirbaseSelect"></select>
+            </div>
+            <div class="toggle-row"><label for="rafHoverer">Combat Hoverer (525 km / 1,050+ max)</label><input id="rafHoverer" type="checkbox"></div>
+            <div class="toggle-row"><label for="rafFighterInt">Fighter Jet — Internal (1,100 km / 2,200 max)</label><input id="rafFighterInt" type="checkbox"></div>
+            <div class="toggle-row"><label for="rafFighterDrop">Fighter Jet — Drop Tanks (1,800 km / 3,600 max)</label><input id="rafFighterDrop" type="checkbox"></div>
+            <div class="toggle-row"><label for="rafTransStd">Heavy Transport — Std (1,600 km / 3,200 max)</label><input id="rafTransStd" type="checkbox"></div>
+            <div class="toggle-row"><label for="rafTransAux">Heavy Transport — Aux (3,250 km / 6,500+ max)</label><input id="rafTransAux" type="checkbox"></div>
+            <div class="toggle-row"><label for="rafReconStd">Silent Recon — Std (2,250 km / 4,500 max)</label><input id="rafReconStd" type="checkbox"></div>
+            <div class="toggle-row"><label for="rafReconExt">Silent Recon — Ext (3,750 km / 7,500+ max)</label><input id="rafReconExt" type="checkbox"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-title">Map Layers &amp; Decluttering</div>
+            <div class="toggle-row"><label for="chkForceLabels">Force Show All Labels (Disable Zoom Declutter)</label><input id="chkForceLabels" type="checkbox"></div>
+            <div class="toggle-row"><label for="chkCities">Cities &amp; Locations</label><input id="chkCities" type="checkbox" checked></div>
+            <div class="toggle-row"><label for="chkTowers">#B13 Towers &amp; Radar Rings</label><input id="chkTowers" type="checkbox" checked></div>
+            <div class="toggle-row"><label for="chkSeismic">Ground-Ears 100 km Seismic Rings</label><input id="chkSeismic" type="checkbox" checked></div>
+            <div class="toggle-row"><label for="chkRoads">Roads, Switchbacks, Tunnels &amp; Pipelines</label><input id="chkRoads" type="checkbox" checked></div>
+            <div class="toggle-row"><label for="chkPowerCables">Buried Power Cables (#B13 Spine)</label><input id="chkPowerCables" type="checkbox" checked></div>
+            <div class="toggle-row"><label for="chkTerrain">Terrain, Rivers &amp; Buffers</label><input id="chkTerrain" type="checkbox" checked></div>
+            <div class="toggle-row"><label for="chkGrid">Gridlines &amp; 4-Quadrant Borders</label><input id="chkGrid" type="checkbox" checked></div>
+          </div>
+
+          <div class="card">
+            <div class="card-title">Fog of War &amp; Reveal Brush</div>
+            <div class="toggle-row"><label for="chkFog">Enable Fog of War Overlay</label><input id="chkFog" type="checkbox"></div>
+            <div class="field" style="margin:6px 0;">
+              <label>Reveal Brush Radius: <span id="fogBrushVal" style="color:var(--gold-hi); font-family:var(--mono);">120 km</span></label>
+              <input id="fogBrushRadius" type="range" min="50" max="250" step="10" value="120">
+            </div>
+            <div class="row-actions">
+              <button type="button" id="btnFogBrushSide" class="btn btn-cyan btn-sm" style="flex:1;">Activate Brush</button>
+              <button type="button" id="btnFogClearManual" class="btn btn-danger btn-sm">Clear Manual Strokes</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-title">Maintenance &amp; Backup</div>
+            <div class="row-actions" style="flex-direction:column;">
+              <button type="button" id="btnClearInfra" class="btn btn-danger">Clear Non-Base Infrastructure</button>
+              <button type="button" id="btnExportJson" class="btn btn-cyan" style="margin-top:4px;">Export JSON Backup</button>
+              <button type="button" id="btnImportJson" class="btn">Import JSON Backup</button>
+              <input id="importFile" type="file" accept=".json,application/json" style="display:none;">
+              <button type="button" id="btnResetDefaults" class="btn btn-danger" style="margin-top:4px;">Reset to Canon Defaults</button>
+            </div>
+          </div>
+        </section>
+      </div>
+    </aside>
+
+    <!-- MAIN CANVAS STAGE -->
+    <main class="stage">
+      <canvas id="mapCanvas"></canvas>
+
+      <div id="modeBanner" class="mode-banner">
+        <span id="modeBannerText">Mode Active</span>
+        <button id="btnExitMode" class="btn btn-xs btn-danger">Done / Exit</button>
+      </div>
+
+      <!-- FLOATING ERASER / CUTTER TOOLBAR -->
+      <div id="eraserPanel" class="eraser-panel" style="display:none;">
+        <div class="eraser-head">
+          <span class="eraser-title">Eraser / Exact Knife</span>
+          <button id="btnEraserDone" class="btn btn-xs btn-danger">Exit</button>
+        </div>
+        <div class="eraser-modes">
+          <button id="btnEraserModeBrush" type="button" class="btn btn-xs btn-active" style="flex:1;">Brush Eraser</button>
+          <button id="btnEraserModeKnife" type="button" class="btn btn-xs" style="flex:1;">Exact Knife (Split)</button>
+        </div>
+        <div id="eraserRadiusWrap" class="eraser-radius">
+          <label>Brush Radius: <span id="eraserRadiusVal" style="color:#fca5a5; font-family:var(--mono);">25 km</span></label>
+          <input id="eraserRadius" type="range" min="5" max="100" step="5" value="25">
+        </div>
+        <div class="eraser-layers-title">Allowed Layers (Safety Filter)</div>
+        <div class="eraser-layers">
+          <label class="check-inline"><input id="erSurfaceRoads" type="checkbox" checked> Surface Roads</label>
+          <label class="check-inline"><input id="erPowerSpines" type="checkbox"> Power Spines</label>
+          <label class="check-inline"><input id="erTunnelsPipes" type="checkbox"> Tunnels &amp; Pipelines</label>
+          <label class="check-inline"><input id="erTerrain" type="checkbox"> Terrain</label>
+          <label class="check-inline"><input id="erTowersSeismic" type="checkbox"> Towers &amp; Seismic</label>
+          <label class="check-inline"><input id="erCities" type="checkbox"> Cities/Bases</label>
+        </div>
+      </div>
+
+      <div id="hoverTip" class="hover-tip">
+        <div id="htTitle" class="hover-tip-title"></div>
+        <div id="htSub" class="hover-tip-sub"></div>
+        <div id="htConn" class="hover-tip-conn"></div>
+        <div id="htNote" class="hover-tip-note"></div>
+      </div>
+
+      <div class="scale-bar">
+        <div id="scaleText">100 km</div>
+        <div id="scaleLine" class="scale-line" style="width:100px;"></div>
+      </div>
+
+      <div class="float-controls">
+        <button id="btnZoomIn" class="btn" title="Zoom In">+</button>
+        <button id="btnZoomOut" class="btn" title="Zoom Out">−</button>
+        <button id="btnFitAll" class="btn" title="Fit Full 3,000 km Old Lands">Fit All</button>
+        <button id="btnCenter0" class="btn" title="Center on Eternal Citadel (0,0)">(0,0)</button>
+      </div>
+
+      <!-- BOTTOM TACTICAL READOUT BAR -->
+      <div class="readout">
+        <div class="ro-left">
+          <div class="ro-top">
+            <span id="roCoord" class="coord-pill">(0, 0) km</span>
+            <span id="roZone" class="zone-pill">NE QUADRANT</span>
+            <span id="roDist" style="font-size:11.5px; color:var(--muted);">At Eternal Citadel (0, 0)</span>
+          </div>
+          <div id="roDetails" class="ro-sub"></div>
+        </div>
+        <div class="ro-actions">
+          <button id="btnRoSaveCity" class="btn btn-sm">+ Save City</button>
+          <button id="btnRoAddTower" class="btn btn-cyan btn-sm">+ Add Tower</button>
+          <button id="btnCopyOrder" class="btn btn-gold btn-sm">Copy AI Order</button>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<!-- Toast -->
+<div id="toast" class="toast"></div>
+
+<!-- Custom Confirm Modal -->
+<div id="confirmModal" class="modal-bg">
+  <div class="modal-box">
+    <div id="cmTitle" class="modal-title">Confirm</div>
+    <div id="cmText" class="modal-text"></div>
+    <div class="modal-actions">
+      <button id="cmCancel" class="btn">Cancel</button>
+      <button id="cmOk" class="btn btn-danger">Confirm</button>
+    </div>
+  </div>
+</div>
+
+<!-- WORLD_MAP_INDEX.txt Preview Modal -->
+<div id="indexModal" class="modal-bg">
+  <div class="modal-box wide">
+    <div class="modal-title">WORLD_MAP_INDEX.txt — Master Spatial Truth (Source 6 • v2.3)</div>
+    <pre id="indexPreview" class="modal-pre"></pre>
+    <div class="modal-actions">
+      <button id="btnIndexCopy" class="btn btn-cyan">Copy All</button>
+      <button id="btnIndexDownload" class="btn btn-gold">Download WORLD_MAP_INDEX.txt</button>
+      <button id="btnIndexClose" class="btn">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- On-Screen Debug Error Log Modal -->
+<div id="debugModal" class="modal-bg">
+  <div class="modal-box wide">
+    <div class="modal-title">On-Screen Error Catcher &amp; Diagnostics (v2.3)</div>
+    <div id="debugSummary" class="modal-text" style="margin-bottom:8px;">No runtime errors recorded.</div>
+    <pre id="debugLogPre" class="modal-pre" style="max-height:52vh;"></pre>
+    <div class="modal-actions">
+      <button id="btnDebugCopy" class="btn btn-cyan">Copy Log</button>
+      <button id="btnDebugClear" class="btn btn-danger">Clear Log</button>
+      <button id="btnDebugClose" class="btn">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- Zero-Build Modular Scripts (Shared window.NerveHall Namespace) -->
+<script src="js/state.js"></script>
+<script src="js/geometry.js"></script>
+<script src="js/grid-builder.js"></script>
+<script src="js/eraser.js"></script>
+<script src="js/renderer.js"></script>
+<script src="js/exporter.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
