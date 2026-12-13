@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Nerve Hall">
 <meta name="theme-color" content="#0a0f18">
-<title>Old Lands Tactical Map — Sovereign Nerve Hall (v2.3)</title>
+<title>Old Lands Tactical Map — Sovereign Nerve Hall (v2.4)</title>
 <link rel="stylesheet" href="styles.css">
 <script>
 window.__NH_EARLY_ERRORS = [];
@@ -44,7 +44,7 @@ window.addEventListener('unhandledrejection', function (ev) {
       <button id="btnToggleSidebar" class="btn btn-icon" title="Toggle Sidebar">☰</button>
       <div class="brand-badge">☀</div>
       <div>
-        <div class="brand-title">Old Lands Tactical Map — Sovereign Nerve Hall (v2.3)</div>
+        <div class="brand-title">Old Lands Tactical Map — Sovereign Nerve Hall (v2.4)</div>
         <span class="brand-sub">3,000 × 3,000 km Grid • Origin (0, 0) Eternal Citadel</span>
       </div>
     </div>
@@ -169,9 +169,7 @@ window.addEventListener('unhandledrejection', function (ev) {
             <div class="field">
               <select id="towerRangeMode">
                 <option value="custom">Custom (Per Tower km)</option>
-                <option value="250">250 km — Relay</option>
-                <option value="300">300 km — Ground Radar</option>
-                <option value="450">450 km — Air Radar</option>
+                <option value="100">100 km — All-Stream Core</option>
                 <option value="off">Off (Hide Rings)</option>
               </select>
             </div>
@@ -179,7 +177,7 @@ window.addEventListener('unhandledrejection', function (ev) {
 
           <div class="card">
             <div class="card-title">
-              <span id="towerFormTitle">Add #B13 Hybrid Tower</span>
+              <span id="towerFormTitle">Add #B13 All-Stream Tower</span>
               <button id="btnTowerCancel" type="button" class="btn btn-xs" style="display:none;">Cancel</button>
             </div>
             <form id="towerForm" class="fgrid">
@@ -198,7 +196,7 @@ window.addEventListener('unhandledrejection', function (ev) {
               </div>
               <div class="field">
                 <label>Custom Range (km)</label>
-                <input id="towerRange" type="number" min="10" max="2000" step="5" value="250" required>
+                <input id="towerRange" type="number" min="10" max="2000" step="5" value="100" required>
               </div>
               <div class="field">
                 <label>Status</label>
@@ -233,17 +231,17 @@ window.addEventListener('unhandledrejection', function (ev) {
           <div id="towerList" class="list" style="margin-bottom:12px;"></div>
 
           <div class="card">
-            <div class="card-title">Ground-Ears Seismic Rings</div>
+            <div class="card-title">Deep-Ears Seismic Spikes (50 km)</div>
             <form id="seismicForm" class="fgrid" style="margin-bottom:8px;">
-              <div class="field ffull"><label>Ring Name</label><input id="seisName" type="text" required placeholder="e.g. Western Fort 100 km Ring"></div>
+              <div class="field ffull"><label>Ring Name</label><input id="seisName" type="text" required placeholder="e.g. Frontier Fence Deep-Ear (50 km)"></div>
               <div class="field"><label>Center X</label><input id="seisX" type="number" step="1" required></div>
               <div class="field"><label>Center Y</label><input id="seisY" type="number" step="1" required></div>
-              <div class="field"><label>Radius (km)</label><input id="seisR" type="number" min="10" max="500" value="100" required></div>
+              <div class="field"><label>Radius (km)</label><input id="seisR" type="number" min="10" max="500" value="50" required></div>
               <div class="field">
                 <label>Status</label>
                 <select id="seisStatus"><option value="BUILT">BUILT</option><option value="PLANNED">PLANNED</option></select>
               </div>
-              <div class="ffull row-actions"><button type="submit" class="btn btn-gold btn-sm" style="flex:1;">+ Add Seismic Ring</button></div>
+              <div class="ffull row-actions"><button type="submit" class="btn btn-gold btn-sm" style="flex:1;">+ Add Deep-Ear Spike</button></div>
             </form>
             <div id="seismicList" class="list"></div>
           </div>
@@ -444,10 +442,10 @@ window.addEventListener('unhandledrejection', function (ev) {
               </div>
             </div>
 
-            <!-- #B13 Grid Towers -->
+            <!-- #B13 All-Stream Grid Towers -->
             <div style="margin-top:9px; padding-top:8px; border-top:1px solid var(--border);">
               <label class="check-inline" style="font-weight:700; color:var(--cyan-hi); margin-bottom:6px;">
-                <input id="gbDoTowers" type="checkbox" checked> #B13 Grid Towers
+                <input id="gbDoTowers" type="checkbox" checked> #B13 All-Stream Grid Towers
               </label>
               <div class="fgrid">
                 <div class="field">
@@ -587,20 +585,23 @@ window.addEventListener('unhandledrejection', function (ev) {
               <div class="field ffull">
                 <label>Range Preset</label>
                 <select id="rcPreset">
-                  <option value="250">250 km — Relay Hop</option>
-                  <option value="300" selected>300 km — Ground Radar</option>
-                  <option value="450">450 km — Air Radar</option>
+                  <option value="50">50 km — Deep-Ear Seismic</option>
+                  <option value="100" selected>100 km — All-Stream Core</option>
+                  <option value="500">500 km — Short-Range Missile</option>
                   <option value="525">525 km — Combat Hoverer</option>
-                  <option value="650">650 km — Sky-Relay</option>
-                  <option value="1100">1,100 km — Fighter (Int)</option>
-                  <option value="1800">1,800 km — Fighter (Drop)</option>
-                  <option value="2250">2,250 km — Recon (Std)</option>
+                  <option value="650">650 km — Silent Recon Sky-Relay</option>
+                  <option value="1000">1,000 km — Medium-Range Missile</option>
+                  <option value="1100">1,100 km — Fighter Jet (Int)</option>
+                  <option value="1800">1,800 km — Fighter Jet (Drop)</option>
+                  <option value="2250">2,250 km — Silent Recon (Std)</option>
+                  <option value="3750">3,750 km — Star-Bearer / Recon (Ext)</option>
+                  <option value="4000">4,000 km — Long-Range Ballistic Missile</option>
                   <option value="custom">Custom Radius</option>
                 </select>
               </div>
               <div class="field ffull">
                 <label>Custom Radius (km)</label>
-                <input id="rcRadius" type="number" min="10" max="4000" step="5" value="300">
+                <input id="rcRadius" type="number" min="10" max="5000" step="5" value="100">
               </div>
             </div>
             <div id="rcStats" class="preview-box" style="margin-top:6px;">Inactive — enable Range Circle in top bar &amp; click map</div>
@@ -619,14 +620,18 @@ window.addEventListener('unhandledrejection', function (ev) {
             <div class="toggle-row"><label for="rafTransAux">Heavy Transport — Aux (3,250 km / 6,500+ max)</label><input id="rafTransAux" type="checkbox"></div>
             <div class="toggle-row"><label for="rafReconStd">Silent Recon — Std (2,250 km / 4,500 max)</label><input id="rafReconStd" type="checkbox"></div>
             <div class="toggle-row"><label for="rafReconExt">Silent Recon — Ext (3,750 km / 7,500+ max)</label><input id="rafReconExt" type="checkbox"></div>
+            <div class="toggle-row"><label for="rafStarBearer">Star-Bearer Missile Jet (3,750 km / 7,500 max)</label><input id="rafStarBearer" type="checkbox"></div>
+            <div class="toggle-row"><label for="mslShort">Missile Triad — Short (500 km)</label><input id="mslShort" type="checkbox"></div>
+            <div class="toggle-row"><label for="mslMed">Missile Triad — Medium (1,000 km)</label><input id="mslMed" type="checkbox"></div>
+            <div class="toggle-row"><label for="mslLong">Missile Triad — Ballistic (4,000 km)</label><input id="mslLong" type="checkbox"></div>
           </div>
 
           <div class="card">
             <div class="card-title">Map Layers &amp; Decluttering</div>
             <div class="toggle-row"><label for="chkForceLabels">Force Show All Labels (Disable Zoom Declutter)</label><input id="chkForceLabels" type="checkbox"></div>
             <div class="toggle-row"><label for="chkCities">Cities &amp; Locations</label><input id="chkCities" type="checkbox" checked></div>
-            <div class="toggle-row"><label for="chkTowers">#B13 Towers &amp; Radar Rings</label><input id="chkTowers" type="checkbox" checked></div>
-            <div class="toggle-row"><label for="chkSeismic">Ground-Ears 100 km Seismic Rings</label><input id="chkSeismic" type="checkbox" checked></div>
+            <div class="toggle-row"><label for="chkTowers">#B13 All-Stream Towers &amp; 100 km Rings</label><input id="chkTowers" type="checkbox" checked></div>
+            <div class="toggle-row"><label for="chkSeismic">Deep-Ears 50 km Seismic Rings</label><input id="chkSeismic" type="checkbox" checked></div>
             <div class="toggle-row"><label for="chkRoads">Roads, Switchbacks, Tunnels &amp; Pipelines</label><input id="chkRoads" type="checkbox" checked></div>
             <div class="toggle-row"><label for="chkPowerCables">Buried Power Cables (#B13 Spine)</label><input id="chkPowerCables" type="checkbox" checked></div>
             <div class="toggle-row"><label for="chkTerrain">Terrain, Rivers &amp; Buffers</label><input id="chkTerrain" type="checkbox" checked></div>
@@ -689,7 +694,7 @@ window.addEventListener('unhandledrejection', function (ev) {
           <label class="check-inline"><input id="erPowerSpines" type="checkbox"> Power Spines</label>
           <label class="check-inline"><input id="erTunnelsPipes" type="checkbox"> Tunnels &amp; Pipelines</label>
           <label class="check-inline"><input id="erTerrain" type="checkbox"> Terrain</label>
-          <label class="check-inline"><input id="erTowersSeismic" type="checkbox"> Towers &amp; Seismic</label>
+          <label class="check-inline"><input id="erTowersSeismic" type="checkbox"> Towers &amp; Deep-Ears</label>
           <label class="check-inline"><input id="erCities" type="checkbox"> Cities/Bases</label>
         </div>
       </div>
@@ -751,7 +756,7 @@ window.addEventListener('unhandledrejection', function (ev) {
 <!-- WORLD_MAP_INDEX.txt Preview Modal -->
 <div id="indexModal" class="modal-bg">
   <div class="modal-box wide">
-    <div class="modal-title">WORLD_MAP_INDEX.txt — Master Spatial Truth (Source 6 • v2.3)</div>
+    <div class="modal-title">WORLD_MAP_INDEX.txt — Master Spatial Truth (Source 6 • v2.4)</div>
     <pre id="indexPreview" class="modal-pre"></pre>
     <div class="modal-actions">
       <button id="btnIndexCopy" class="btn btn-cyan">Copy All</button>
@@ -764,7 +769,7 @@ window.addEventListener('unhandledrejection', function (ev) {
 <!-- On-Screen Debug Error Log Modal -->
 <div id="debugModal" class="modal-bg">
   <div class="modal-box wide">
-    <div class="modal-title">On-Screen Error Catcher &amp; Diagnostics (v2.3)</div>
+    <div class="modal-title">On-Screen Error Catcher &amp; Diagnostics (v2.4)</div>
     <div id="debugSummary" class="modal-text" style="margin-bottom:8px;">No runtime errors recorded.</div>
     <pre id="debugLogPre" class="modal-pre" style="max-height:52vh;"></pre>
     <div class="modal-actions">
