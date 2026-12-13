@@ -499,7 +499,7 @@
   };
 
   /* Upgraded #B13 Connectivity BFS:
-     Links active [BUILT] towers via <= 250 km wireless hop OR connected graph of intersecting [BUILT] PowerCable polylines. */
+     Links active [BUILT] towers via <= 100 km wireless hop OR connected graph of intersecting [BUILT] PowerCable polylines. */
   NH.computeTowerConnectivity = function () {
     const map = {};
     const activeBuilt = NH.state.towers.filter(function (t) { return t.active && t.status === 'BUILT'; });
@@ -585,7 +585,7 @@
       // (a) Wireless 250 km relay hops
       for (let i = 0; i < activeBuilt.length; i++) {
         const nxt = activeBuilt[i];
-        if (!linkedIds.has(nxt.id) && NH.distKm(cur.x, cur.y, nxt.x, nxt.y) <= 250) {
+        if (!linkedIds.has(nxt.id) && NH.distKm(cur.x, cur.y, nxt.x, nxt.y) <= 100) {
           enqueue(nxt);
         }
       }
@@ -625,12 +625,10 @@
     });
 
     let radarText = 'Outside #B13 Grid';
-    if (minD <= 250) radarText = 'Relay + Ground/Air Radar';
-    else if (minD <= 300) radarText = 'Ground + Air Radar';
-    else if (minD <= 450) radarText = 'Air Radar Only';
+    if (minD <= 100) radarText = 'All-Stream 100 km Radar';
 
-    if (seismicHit) radarText = (radarText === 'Outside #B13 Grid') ? 'Ground-Ears Seismic' : ('Seismic + ' + radarText);
-    return { text: radarText, covered: minD <= 450 || seismicHit };
+    if (seismicHit) radarText = (radarText === 'Outside #B13 Grid') ? 'Deep-Ear Seismic' : ('Deep-Ear + ' + radarText);
+    return { text: radarText, covered: minD <= 100 || seismicHit };
   };
 
   NH.getRafReachText = function (x, y) {
@@ -649,7 +647,7 @@
     if (minD <= 1600) list.push('Trans(Std)');
     else if (minD <= 3250) list.push('Trans(Aux)');
     if (minD <= 2250) list.push('Recon(Std)');
-    else if (minD <= 3750) list.push('Recon(Ext)');
+    else if (minD <= 3750) list.push('Recon(Ext)/Star-Bearer');
     return list.length ? 'RAF Reach: ' + list.join(', ') : 'Beyond RAF Combat Radius';
   };
 

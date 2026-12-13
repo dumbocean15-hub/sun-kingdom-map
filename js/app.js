@@ -220,9 +220,11 @@
       elD.textContent = '';
       elDet.innerHTML =
         '<span>Hwy(55): <b>' + NH.fmtHrs(tot, 55) + '</b></span> • ' +
+        '<span>Wave-Fang(65): <b>' + NH.fmtHrs(tot, 65) + '</b></span> • ' +
         '<span>Hoverer(300): <b>' + NH.fmtHrs(tot, 300) + '</b></span> • ' +
         '<span>Trans(520): <b>' + NH.fmtHrs(tot, 520) + '</b></span> • ' +
         '<span>Recon(680): <b>' + NH.fmtHrs(tot, 680) + '</b></span> • ' +
+        '<span>Star-Bearer(900): <b>' + NH.fmtHrs(tot, 900) + '</b></span> • ' +
         '<span>Fighter(1100/2300): <b>' + NH.fmtHrs(tot, 1100) + '/' + NH.fmtHrs(tot, 2300) + '</b></span>';
       return;
     }
@@ -479,7 +481,7 @@
               badge +
               (tw.batchId ? '<span class="badge badge-tag">BATCH</span>' : '') +
             '</div>' +
-            '<div class="item-meta">(' + tw.x + ', ' + tw.y + ') km • ' + NH.fmtKm(tw.customRange || 250) + ' km • ' + NH.esc(tw.powerFeed) + '</div>' +
+            '<div class="item-meta">(' + tw.x + ', ' + tw.y + ') km • ' + NH.fmtKm(tw.customRange || 100) + ' km • ' + NH.esc(tw.powerFeed) + '</div>' +
             (tw.notes ? '<div class="item-note">' + NH.esc(tw.notes) + '</div>' : '') +
           '</div>' +
           '<div style="display:flex; gap:3px;">' +
@@ -496,11 +498,11 @@
             $('towerName').value = tw.name;
             $('towerX').value = tw.x;
             $('towerY').value = tw.y;
-            $('towerRange').value = tw.customRange || 250;
+            $('towerRange').value = tw.customRange || 100;
             $('towerStatus').value = tw.status || 'BUILT';
             $('towerPowerFeed').value = tw.powerFeed || 'Buried Cable + Wind/Diesel Vault';
             $('towerNotes').value = tw.notes || '';
-            $('towerFormTitle').textContent = 'Edit #B13 Tower';
+            $('towerFormTitle').textContent = 'Edit #B13 All-Stream Tower';
             $('btnTowerSave').textContent = 'Update Tower';
             $('btnTowerCancel').style.display = 'inline-flex';
             return;
@@ -544,10 +546,10 @@
           if (a === 'tog') { e.stopPropagation(); NH.pushUndo(); sr.active = e.target.checked; NH.saveState(); NH.refreshAll(); return; }
           if (a === 'del') {
             e.stopPropagation();
-            NH.confirmDialog('Delete Seismic Ring', 'Remove "' + sr.name + '"?', function () {
+            NH.confirmDialog('Delete Deep-Ear Spike', 'Remove "' + sr.name + '"?', function () {
               NH.pushUndo();
               NH.state.seismicRings = NH.state.seismicRings.filter(function (x) { return x.id !== sr.id; });
-              NH.saveState(); NH.refreshAll(); NH.showToast('Seismic ring removed');
+              NH.saveState(); NH.refreshAll(); NH.showToast('Deep-Ear spike removed');
             });
             return;
           }
@@ -567,9 +569,9 @@
   function resetTowerForm() {
     $('towerEditId').value = '';
     $('towerForm').reset();
-    $('towerRange').value = '250';
+    $('towerRange').value = '100';
     $('towerStatus').value = 'BUILT';
-    $('towerFormTitle').textContent = 'Add #B13 Hybrid Tower';
+    $('towerFormTitle').textContent = 'Add #B13 All-Stream Tower';
     $('btnTowerSave').textContent = 'Save Tower';
     $('btnTowerCancel').style.display = 'none';
   }
@@ -583,7 +585,7 @@
       name: $('towerName').value.trim(),
       x: Number($('towerX').value),
       y: Number($('towerY').value),
-      customRange: Number($('towerRange').value) || 250,
+      customRange: Number($('towerRange').value) || 100,
       status: $('towerStatus').value,
       powerFeed: $('towerPowerFeed').value,
       notes: $('towerNotes').value.trim(),
@@ -614,14 +616,14 @@
       name: $('seisName').value.trim(),
       x: Number($('seisX').value),
       y: Number($('seisY').value),
-      radius: Number($('seisR').value) || 100,
+      radius: Number($('seisR').value) || 50,
       status: $('seisStatus').value,
       active: true
     };
     if (!item.name || isNaN(item.x) || isNaN(item.y)) return;
     NH.pushUndo();
     NH.state.seismicRings.push(item);
-    $('seismicForm').reset(); $('seisR').value = '100';
+    $('seismicForm').reset(); $('seisR').value = '50';
     NH.saveState(); NH.refreshAll(); NH.showToast('Added "' + item.name + '"');
   });
 
@@ -1244,7 +1246,7 @@
     NH.runtime.rangeCircle.r = Math.max(10, Number(e.target.value) || 100);
     NH.runtime.rangeCircle.active = true;
     const p = $('rcPreset');
-    if (p) p.value = ['250','300','450','525','650','1100','1800','2250'].includes(String(NH.runtime.rangeCircle.r)) ? String(NH.runtime.rangeCircle.r) : 'custom';
+    if (p) p.value = ['50','100','500','525','650','1000','1100','1800','2250','3750','4000'].includes(String(NH.runtime.rangeCircle.r)) ? String(NH.runtime.rangeCircle.r) : 'custom';
     updateRangeCircleUI();
     NH.updateReadout(NH.runtime.selectedCoord.x, NH.runtime.selectedCoord.y);
     NH.render();
@@ -1811,7 +1813,7 @@
 
   // JSON Backup, Clear Non-Base Infrastructure & Reset
   on('btnExportJson', 'click', function () {
-    NH.downloadFile('old_lands_nerve_hall_v2_3_' + new Date().toISOString().slice(0, 10) + '.json', JSON.stringify(NH.state, null, 2));
+    NH.downloadFile('old_lands_nerve_hall_v2_4_' + new Date().toISOString().slice(0, 10) + '.json', JSON.stringify(NH.state, null, 2));
     NH.showToast('Exported JSON Backup');
   });
   on('btnImportJson', 'click', function () { const imp = $('importFile'); if (imp) imp.click(); });
@@ -1823,10 +1825,10 @@
         const p = JSON.parse(r.result);
         if (!Array.isArray(p.locations) || !Array.isArray(p.towers)) throw new Error('Invalid backup structure');
         NH.pushUndo();
-        NH.state = NH.migrateLoadedState(p);
+        NH.state = NH.migrateLoadedState(p, !p._v24Migrated);
         NH.purgeEmptyBatches();
         NH.saveState(); NH.syncSettingsUI(); NH.refreshAll();
-        NH.showToast('JSON Backup Imported & Migrated to v2.3');
+        NH.showToast('JSON Backup Imported & Migrated to v2.4');
       } catch (err) { NH.showToast('Invalid JSON file'); }
       e.target.value = '';
     };
@@ -1838,7 +1840,7 @@
   });
 
   on('btnResetDefaults', 'click', function () {
-    NH.confirmDialog('Reset to Canon Defaults', 'Replace all custom map edits with the clean v2.3 Sun Kingdom canon baseline?', NH.resetToCanonDefaults);
+    NH.confirmDialog('Reset to Canon Defaults', 'Replace all custom map edits with the clean v2.4 Sun Kingdom canon baseline?', NH.resetToCanonDefaults);
   });
 
   /* =========================================================================

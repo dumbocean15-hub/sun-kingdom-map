@@ -348,7 +348,7 @@
             y: ry,
             status: cfg.status,
             active: true,
-            customRange: 250,
+            customRange: 100,
             powerFeed: cfg.towerPower,
             notes: cfg.name + ' grid mast.'
           });

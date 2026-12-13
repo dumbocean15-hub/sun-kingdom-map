@@ -1,4 +1,4 @@
-/* js/exporter.js — Unified 7-Section WORLD_MAP_INDEX.txt Generator (v2.3) */
+/* js/exporter.js — Unified 7-Section WORLD_MAP_INDEX.txt Generator (v2.4) */
 (function () {
   'use strict';
   const NH = (window.NerveHall = window.NerveHall || {});
@@ -15,17 +15,17 @@
     const L = [];
 
     L.push('**SOURCE 6: WORLD MAP INDEX (SOVEREIGN NERVE HALL — MASTER SPATIAL TRUTH)**');
-    L.push('*(Auto-exported from Old Lands Tactical Map — Sovereign Nerve Hall (v2.3) • Map -> AI Spatial Master Override)*');
+    L.push('*(Auto-exported from Old Lands Tactical Map — Sovereign Nerve Hall (v2.4) • Map -> AI Spatial Master Override)*');
     L.push('');
 
     // SECTION 1: SPATIAL ENFORCEMENT RULES
     L.push('### **1. SPATIAL ENFORCEMENT RULES (STRICT AI COMPLIANCE)**');
     L.push('* **Coordinate Origin:** Eternal Citadel (`#C01 / #B01 / #B02`) = `(0, 0)` in km (`+X` = East, `-X` = West, `+Y` = North, `-Y` = South).');
-    L.push('* **Old Lands Bounds (`3,000 × 3,000 km`):** West `X = -2755` • East Coast (Treacherous Ocean / Great Salt Water) `X ≈ +215 to +248` • Frozen Northern Edge `Y = +330` • South `Y = -2670`.');
+    L.push('* **Old Lands Bounds (`3,000 × 3,000 km`):** West `X = -2755` • East Coast (Treacherous Ocean / Great Salt Water) `X ≈ +215 to +252` • Frozen Northern Edge `Y = +330` • South `Y = -2670`.');
     L.push('* **4 Equal Quadrants (`1,500 × 1,500 km` each, split at `X = -1255`, `Y = -1170`):** NE Quadrant (`X: -1255..+245, Y: -1170..+330`) • NW Quadrant (`X: -2755..-1255, Y: -1170..+330`) • SW Quadrant (`X: -2755..-1255, Y: -2670..-1170`) • SE Quadrant (`X: -1255..+245, Y: -2670..-1170`, open discoverable SE coast).');
-    L.push('* **Ocean Boundary & Gateways:** East of `X > +245` is the Treacherous Ocean (Great Salt Water); transoceanic crossing remains locked per `ACTIVE_LEDGERS.txt` Table 3A Row 6. Known Ocean Gateways: High Snow-Pass `(+245, 0)` and Reborn Val-Kora Harbor `(+215, -100)`.');
+    L.push('* **Ocean Boundary & Gateways:** East of `X > +245` is the Treacherous Ocean (Great Salt Water); transoceanic crossing remains locked per `ACTIVE_LEDGERS.txt` Table 3A Row 6. Known Ocean Gateways: High Snow-Pass `(+245, 0)`, Reborn Val-Kora Grand Port `(+215, -100)`, Coastal Military Naval Base `(+215, -85)`, and Secret Black Box Naval Site `(+250, +100)`.');
     L.push('* **`[BUILT]` vs. `[PLANNED]` Lock:** `[BUILT]` entries are operational reality. `[PLANNED]` entries are unbuilt Nerve Hall blueprints ONLY—NEVER treat them as finished until explicitly decreed and built.');
-    L.push('* **`#B13` Relay-Chain Law:** `[LINKED]` towers stream live to the Sovereign Nerve Hall; `[ISOLATED]` towers have **zero live Nerve Hall feed** (data records locally on Memory Cores until linked via a 250 km relay hop, connected buried power cables, or an orbiting 650 km Silent Recon Sky-Relay).');
+    L.push('* **`#B13` Relay-Chain Law:** `[LINKED]` towers stream live to the Sovereign Nerve Hall; `[ISOLATED]` towers have **zero live Nerve Hall feed** (data records locally on Memory Cores until linked via a 100 km All-Stream wireless relay hop, connected buried power cables, or an orbiting 650 km Silent Recon Sky-Relay).');
     L.push('* **Route & Terrain Logic:** `Highway` = fast mechanized transit • `Switchback` = slow mountain vehicle choke • `Tunnel` = hidden subterranean passage, immune to surface scouts/weather • `Buried Power Cable` = primary `#B13` feed (severing triggers wind/diesel backup + instant Nerve Hall cut-line alarm) • `Forest [Passable / Cover]` = foot concealment, blocks off-road heavy vehicles, masks optical sight (needs Heat-Sight/Radar) • `Mountain [Difficult / Pass Only]` / `[Impassable Barrier]` = ground armies limited to passes/switchbacks/tunnels; shadows ground radar behind crests; RAF crosses within altitude ceilings.');
     L.push('');
 
@@ -67,7 +67,7 @@
 
     // SECTION 3: #B13 HYBRID TOWER WEB & GROUND-EARS SEISMIC RINGS
     L.push("### **3. `#B13` HYBRID TOWER WEB (\"SUN KING'S NAILS\") & `GROUND-EARS` SEISMIC RINGS**");
-    L.push('*Standard 5-Element Tower Specs: 250 km Relay Hop • 300 km Ground/Sea Radar • 450 km Air Radar • 2 km Local Perimeter Ground-Ears • Distant Eye / Heat-Sight / Automatic RAF IFF.*');
+    L.push('*Standard All-Stream Core Specs: 100 km Local Radar & Wireless Relay Hop • Unlimited Two-Way Data Carrier • Four-Wall Clearance Lock • Automatic RAF IFF • Selective Choke-Point All-Eyes & 30 Sky-Gauges (22 inland + 8 coastal sea-buoys).*');
     L.push('');
 
     const groupedTowers = new Map();
@@ -118,13 +118,13 @@
     L.push('');
 
     if (state.seismicRings.length) {
-      L.push('**Ground-Ears Perimeter Seismic Rings:**');
+      L.push('**Deep-Ears Bedrock Seismic Spikes (50 km sweep):**');
       for (let i = 0; i < state.seismicRings.length; i++) {
         const sr = state.seismicRings[i];
         L.push('* **' + sr.name + '** [' + sr.status + '] • Center (' + sr.x + ', ' + sr.y + ') • Radius ' + NH.fmtKm(sr.radius) + ' km • ' + (sr.active ? 'Online' : 'Offline'));
       }
     } else {
-      L.push('* **Ground-Ears Perimeter Seismic Rings:** None currently deployed.');
+      L.push('* **Deep-Ears Bedrock Seismic Spikes (50 km sweep):** None currently deployed.');
     }
     L.push('');
 
@@ -210,18 +210,25 @@
     }
     L.push('');
 
-    // SECTION 6: ACTIVE RAF AIRBASES & COMBAT-RADIUS REFERENCE
-    L.push('### **6. ACTIVE RAF AIRBASES & COMBAT-RADIUS REFERENCE**');
+    // SECTION 6: ACTIVE RAF AIRBASES, MISSILE TRIAD & NAVAL PORTS
+    L.push('### **6. ACTIVE RAF AIRBASES, MISSILE TRIAD & NAVAL PORTS**');
     const airbases = state.locations.filter(function (l) {
       return l.status === 'BUILT' && Array.isArray(l.tags) && l.tags.includes('Airbase');
     });
     if (airbases.length) {
       for (let i = 0; i < airbases.length; i++) {
         const ab = airbases[i];
-        L.push('* **' + ab.name + ' (' + ab.x + ', ' + ab.y + '):** Combat Hoverer `525 km` • Supersonic Fighter Jet `1,100 km` internal / `1,800 km` drop-tanks • Heavy Transport `1,600 km` / `3,250 km` ext • Silent Recon `2,250 km` / `3,750 km` ext (+ `650 km` airborne ground-relay).');
+        L.push('* **' + ab.name + ' (' + ab.x + ', ' + ab.y + '):** Combat Hoverer `525 km` • Supersonic Fighter Jet `1,100 km` int / `1,800 km` drop • Heavy Transport `1,600 km` / `3,250 km` ext • Silent Recon `2,250 km` / `3,750 km` ext (+ `650 km` Sky-Relay) • Star-Bearer Missile Jet `3,750 km` (`7,500 km` max, `900 km/h`).');
       }
     } else {
       L.push('* No `[BUILT]` `[Airbase]` sites currently active.');
+    }
+    L.push('* **Zone 2B Missile Triad (`(0, 0)` & `Sky-Vault`/`Star-Bearer` Universal Canisters):** Short-Range `500 km` • Medium-Range `1,000 km` • Long-Range Ballistic `4,000 km` (Warheads: City-Breaker, Precision Striker, Sleep-Zone).');
+    const ports = state.locations.filter(function (l) {
+      return l.status === 'BUILT' && Array.isArray(l.tags) && l.tags.includes('Naval Port');
+    });
+    if (ports.length) {
+      L.push('* **Active `[Naval Port]` Sites:** ' + ports.map(function (pt) { return pt.name + ' (' + pt.x + ', ' + pt.y + ')' + (pt.secret ? ' [Secret]' : ''); }).join(' • ') + '.');
     }
     L.push('');
 
@@ -238,8 +245,7 @@
       const minY = Math.min.apply(null, linkedTowers.map(function (t) { return t.y; }));
       const maxY = Math.max.apply(null, linkedTowers.map(function (t) { return t.y; }));
       L.push('* **Active `#B13` Network:** ' + linkTxt + ' streaming live to Sovereign Nerve Hall (' + isoTxt + ' with zero live feed) + 60 km local sight around built Friendly/Vassal/Province cities.');
-      L.push('* **Ground/Sea Radar Envelope (300 km):** Westmost `X = ' + (minX - 300) + '` • Eastmost `X = ' + (maxX + 300) + '` • Northmost `Y = ' + Math.min(NH.BOUNDS.north, maxY + 300) + '` • Southmost `Y = ' + (minY - 300) + '`.');
-      L.push('* **Air Radar Envelope (450 km):** Westmost `X = ' + (minX - 450) + '` • Eastmost `X = ' + (maxX + 450) + '` • Northmost `Y = ' + Math.min(NH.BOUNDS.north, maxY + 450) + '` • Southmost `Y = ' + (minY - 450) + '`.');
+      L.push('* **All-Stream Radar Envelope (100 km):** Westmost `X = ' + (minX - 100) + '` • Eastmost `X = ' + (maxX + 100) + '` • Northmost `Y = ' + Math.min(NH.BOUNDS.north, maxY + 100) + '` • Southmost `Y = ' + (minY - 100) + '`.');
     } else {
       L.push('* **Active `#B13` Network:** 0 `[LINKED]` towers online (' + isoTxt + ').');
     }

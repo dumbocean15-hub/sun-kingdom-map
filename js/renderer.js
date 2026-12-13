@@ -335,7 +335,7 @@
 
         if (state.settings.towerRangeMode !== 'off') {
           const rKm = state.settings.towerRangeMode === 'custom'
-            ? (Number(tw.customRange) || 250)
+            ? (Number(tw.customRange) || 100)
             : Number(state.settings.towerRangeMode);
           const rPx = rKm * cam.scale;
           c.save();
@@ -462,7 +462,7 @@
         if (!tw.active || tw.status !== 'BUILT') continue;
         if (conn.statusById[tw.id] !== 'LINKED') continue;
         const p = w2s(tw.x, tw.y);
-        fogCtx.beginPath(); fogCtx.arc(p.x, p.y, 300 * cam.scale, 0, Math.PI * 2); fogCtx.fill();
+        fogCtx.beginPath(); fogCtx.arc(p.x, p.y, 100 * cam.scale, 0, Math.PI * 2); fogCtx.fill();
       }
       for (let i = 0; i < state.locations.length; i++) {
         const loc = state.locations[i];
@@ -630,7 +630,7 @@
     sc.fillStyle = 'rgba(10, 15, 24, 0.9)'; sc.fillRect(14, 14, 325, 44);
     sc.strokeStyle = 'rgba(212, 162, 76, 0.65)'; sc.lineWidth = 1; sc.strokeRect(14, 14, 325, 44);
     sc.fillStyle = '#f0c26b'; sc.font = '700 13px sans-serif'; sc.textAlign = 'left';
-    sc.fillText('OLD LANDS — SOVEREIGN NERVE HALL (v2.3)', 24, 33);
+    sc.fillText('OLD LANDS — SOVEREIGN NERVE HALL (v2.4)', 24, 33);
     sc.fillStyle = '#94a3b8'; sc.font = '10.5px ui-monospace, monospace';
     sc.fillText('Origin: Eternal Citadel (0,0) • ' + new Date().toISOString().slice(0, 10), 24, 49);
 
@@ -645,8 +645,8 @@
 
     const a = document.createElement('a');
     a.href = snap.toDataURL('image/png');
-    a.download = 'old_lands_snapshot_v2_3.png';
+    a.download = 'old_lands_snapshot_v2_4.png';
     a.click();
-    if (NH.showToast) NH.showToast('Downloaded old_lands_snapshot_v2_3.png');
+    if (NH.showToast) NH.showToast('Downloaded old_lands_snapshot_v2_4.png');
   };
 })();
